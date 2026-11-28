@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MTG Exiles — Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       MTG EXILES — Design Tokens
+       ========================================================= */
+    :root {
+      /* Backgrounds */
+      --bg-void: #07040c;
+      --bg: #0c0614;
+      --bg-elevated: #140a1c;
+      --surface: #1a0e24;
+      --surface-2: #241430;
+      --surface-3: #2e1a3c;
+
+      /* Brand / Neon Pink */
+      --primary: #ff2d87;
+      --primary-hover: #ff4da0;
+      --primary-pressed: #e0186e;
+      --primary-muted: rgba(255, 45, 135, 0.18);
+      --primary-glow: rgba(255, 45, 135, 0.45);
+
+      /* Accents */
+      --accent-cyan: #00e8ff;
+      --accent-violet: #9b4dff;
+      --accent-magenta: #ff00c8;
+
+      /* Text */
+      --text: #f7eef8;
+      --text-secondary: #c9aecf;
+      --text-muted: #8f7398;
+      --text-inverse: #0c0614;
+
+      /* Semantic */
+      --success: #00e68a;
+      --success-muted: rgba(0, 230, 138, 0.15);
+      --warning: #ffb020;
+      --warning-muted: rgba(255, 176, 32, 0.15);
+      --danger: #ff3b5c;
+      --danger-hover: #ff5572;
+      --danger-muted: rgba(255, 59, 92, 0.18);
+
+      /* Borders / lines */
+      --border: rgba(255, 45, 135, 0.22);
+      --border-strong: rgba(255, 45, 135, 0.85);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+
+      /* Spacing scale */
+      --space-1: 0.25rem;   /* 4 */
+      --space-2: 0.5rem;    /* 8 */
+      --space-3: 0.75rem;   /* 12 */
+      --space-4: 1rem;      /* 16 */
+      --space-5: 1.5rem;    /* 24 */
+      --space-6: 2rem;      /* 32 */
+      --space-7: 3rem;      /* 48 */
+      --space-8: 4rem;      /* 64 */
+      --space-9: 6rem;      /* 96 */
+
+      /* Radius — keep small; geometry comes from clips */
+      --radius-sm: 2px;
+      --radius-md: 4px;
+      --radius-lg: 6px;
+      --radius-none: 0;
+
+      /* Type */
+      --font-display: "Oxanium", sans-serif;
+      --font-body: "Sora", sans-serif;
+
+      --text-xs: 0.75rem;
+      --text-sm: 0.875rem;
+      --text-base: 1rem;
+      --text-lg: 1.125rem;
+      --text-xl: 1.25rem;
+      --text-2xl: 1.5rem;
+      --text-3xl: 2rem;
+      --text-4xl: 2.75rem;
+      --text-5xl: 3.5rem;
+      --text-6xl: clamp(2.75rem, 6vw, 4.5rem);
+
+      --leading-tight: 1.15;
+      --leading-snug: 1.3;
+      --leading-normal: 1.55;
+      --tracking-display: 0.04em;
+      --tracking-wide: 0.12em;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-shear: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dur-fast: 150ms;
+      --dur: 280ms;
+      --dur-slow: 600ms;
+
+      /*
+        Cut sizes + outer/inner polygons.
+        Fill sits at inset d = --cut-stroke-w with its OWN reduced cut:
+          C_inner = C − d×(2 − √2)   ≈ C − 0.5858×d
+        (Using C − d√2 or clip-path:inherit collapses the diagonal ring.)
+      */
+      --cut-stroke-w: 1.25px;
+      --cut-shrink: 0.732px; /* 1.25 × (2 − √2); legacy dual-layer token */
+      --cut-stroke: #ff2d87; /* solid pink so chamfers read clearly */
+      --cut-fill: var(--surface);
+
+      --cut-panel: 26px;
+      --cut-panel-i: 24.243px; /* 26 − 3×(2−√2) */
+      --cut-card-a: 16px;
+      --cut-card-a-i: 14.243px;
+      --cut-card-b: 22px;
+      --cut-card-b-i: 20.243px;
+      --cut-btn: 16px;
+      --cut-btn-i: 14.243px;
+      --cut-badge: 12px;
+      --cut-badge-i: 10.243px;
+      --cut-alert: 20px;
+      --cut-alert-i: 18.243px;
+      --cut-check: 11px;
+      --cut-check-i: 9.243px;
+      --cut-toggle: 12px;
+      --cut-toggle-i: 10.243px;
+
+      --clip-panel: polygon(0 0, calc(100% - var(--cut-panel)) 0, 100% var(--cut-panel), 100% 100%, var(--cut-panel) 100%, 0 calc(100% - var(--cut-panel)));
+      --clip-panel-inner: polygon(0 0, calc(100% - var(--cut-panel-i)) 0, 100% var(--cut-panel-i), 100% 100%, var(--cut-panel-i) 100%, 0 calc(100% - var(--cut-panel-i)));
+
+      --clip-card: polygon(0 var(--cut-card-a), var(--cut-card-a) 0, calc(100% - var(--cut-card-b)) 0, 100% var(--cut-card-b), 100% calc(100% - var(--cut-card-a)), calc(100% - var(--cut-card-a)) 100%, var(--cut-card-b) 100%, 0 calc(100% - var(--cut-card-b)));
+      --clip-card-inner: polygon(0 var(--cut-card-a-i), var(--cut-card-a-i) 0, calc(100% - var(--cut-card-b-i)) 0, 100% var(--cut-card-b-i), 100% calc(100% - var(--cut-card-a-i)), calc(100% - var(--cut-card-a-i)) 100%, var(--cut-card-b-i) 100%, 0 calc(100% - var(--cut-card-b-i)));
+
+      --clip-btn: polygon(var(--cut-btn) 0, 100% 0, calc(100% - var(--cut-btn)) 100%, 0 100%);
+      --clip-btn-inner: polygon(var(--cut-btn-i) 0, 100% 0, calc(100% - var(--cut-btn-i)) 100%, 0 100%);
+
+      --clip-badge: polygon(var(--cut-badge) 0, 100% 0, calc(100% - var(--cut-badge)) 100%, 0 100%);
+      --clip-badge-inner: polygon(var(--cut-badge-i) 0, 100% 0, calc(100% - var(--cut-badge-i)) 100%, 0 100%);
+
+      --clip-alert: polygon(0 0, calc(100% - var(--cut-alert)) 0, 100% var(--cut-alert), 100% 100%, var(--cut-alert) 100%, 0 calc(100% - var(--cut-alert)));
+      --clip-alert-inner: polygon(0 0, calc(100% - var(--cut-alert-i)) 0, 100% var(--cut-alert-i), 100% 100%, var(--cut-alert-i) 100%, 0 calc(100% - var(--cut-alert-i)));
+
+      --clip-check: polygon(var(--cut-check) 0, 100% 0, calc(100% - var(--cut-check)) 100%, 0 100%);
+      --clip-check-inner: polygon(var(--cut-check-i) 0, 100% 0, calc(100% - var(--cut-check-i)) 100%, 0 100%);
+
+      --clip-toggle: polygon(var(--cut-toggle) 0, 100% 0, calc(100% - var(--cut-toggle)) 100%, 0 100%);
+      --clip-toggle-inner: polygon(var(--cut-toggle-i) 0, 100% 0, calc(100% - var(--cut-toggle-i)) 100%, 0 100%);
+
+      --clip-hero: polygon(0 0, 100% 0, 100% calc(100% - 48px), calc(100% - 88px) 100%, 0 100%);
+      --clip-tab: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+    }
+
+    /*
+      Cut borders via SVG polygon stroke (vector-effect: non-scaling-stroke).
+      Host has NO clip-path (so the stroke isn’t half-clipped).
+      ::before paints the clipped fill; svg.cut-outline draws the full perimeter.
+    */
+    .panel::before,
+    .panel-card::before,
+    .swatch::before,
+    .table-wrap::before,
+    .alert::before,
+    .cut-field::before,
+    .clip-demo-item::before,
+    .check-box::before,
+    .toggle-track::before,
+    .badge:not(.badge--solid)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: var(--cut-fill, var(--surface));
+      clip-path: var(--clip-shape);
+    }
+
+    .panel > *,
+    .panel-card > *,
+    .table-wrap > *,
+    .alert > *,
+    .cut-field > *,
+    .clip-demo-item > *,
+    .swatch > *,
+    .badge > *,
+    .check-box > *,
+    .toggle-track > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    svg.cut-outline {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 2;
+    }
+    svg.cut-outline polygon {
+      fill: none;
+      stroke: var(--cut-stroke, #ff2d87);
+      stroke-width: var(--cut-stroke-w, 1.25px);
+      vector-effect: non-scaling-stroke;
+    }
+
+    /* =========================================================
+       Reset & Base
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-weight: 400;
+      line-height: var(--leading-normal);
+      color: var(--text);
+      background: var(--bg-void);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img, svg { display: block; max-width: 100%; }
+    button, input, select { font: inherit; color: inherit; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { color: var(--primary-hover); }
+    table { border-collapse: collapse; width: 100%; }
+    ul, ol { list-style: none; }
+
+    /* Atmospheric background */
+    .atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(255, 45, 135, 0.22), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 10%, rgba(155, 77, 255, 0.18), transparent 50%),
+        radial-gradient(ellipse 50% 60% at 70% 90%, rgba(0, 232, 255, 0.08), transparent 50%),
+        radial-gradient(ellipse 40% 30% at 20% 80%, rgba(255, 0, 200, 0.06), transparent 45%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-void) 100%);
+    }
+
+    .atmosphere::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px;
+    }
+
+    .atmosphere::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.12) 2px,
+        rgba(0, 0, 0, 0.12) 4px
+      );
+      opacity: 0.35;
+      mix-blend-mode: multiply;
+    }
+
+    /* Diamond grid texture overlay for panels */
+    .tex {
+      position: relative;
+    }
+    .tex::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image:
+        linear-gradient(45deg, var(--primary) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--primary) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--primary) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--primary) 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+      clip-path: var(--clip-shape, var(--clip-panel));
+    }
+
+    /* =========================================================
+       Layout Shell
+       ========================================================= */
+    .shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: var(--space-5) var(--space-4);
+      background: rgba(10, 5, 16, 0.85);
+      border-right: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+      padding: var(--space-2);
+    }
+
+    .nav-brand svg { width: 40px; height: 46px; flex-shrink: 0; }
+
+    .nav-brand-text {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-sm);
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .nav-brand-text span {
+      display: block;
+      color: var(--primary);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      margin-top: 2px;
+    }
+
+    .nav-label {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: var(--space-5) 0 var(--space-2);
+      padding-left: var(--space-2);
+    }
+
+    .nav a {
+      display: block;
+      font-family: var(--font-display);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--text-secondary);
+      /* Extra left pad so hover fill clears the tab cut + text */
+      padding: var(--space-2) var(--space-4) var(--space-2) 1.35rem;
+      margin-bottom: 2px;
+      clip-path: var(--clip-tab);
+      transition: color var(--dur-fast), background var(--dur-fast), transform var(--dur-fast) var(--ease-out);
+    }
+    .nav a:hover {
+      color: var(--text);
+      background: var(--primary-muted);
+      transform: translateX(4px);
+    }
+    .nav a.active {
+      color: var(--primary);
+      background: var(--primary-muted);
+    }
+
+    .main {
+      padding: 0 0 var(--space-9);
+      max-width: 1100px;
+    }
+
+    /* =========================================================
+       Hero
+       ========================================================= */
+    .hero {
+      position: relative;
+      padding: var(--space-8) var(--space-6) var(--space-7);
+      clip-path: var(--clip-hero);
+      background:
+        linear-gradient(135deg, rgba(255, 45, 135, 0.12) 0%, transparent 45%),
+        linear-gradient(225deg, rgba(155, 77, 255, 0.1) 0%, transparent 40%),
+        var(--bg-elevated);
+      margin-bottom: var(--space-7);
+      overflow: hidden;
+      animation: heroReveal var(--dur-slow) var(--ease-out) both;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -40%;
+      right: -10%;
+      width: 55%;
+      height: 140%;
+      background: linear-gradient(160deg, transparent 30%, rgba(255, 45, 135, 0.08), transparent 70%);
+      transform: skewX(-18deg);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-5);
+      max-width: 640px;
+    }
+
+    .logo-mark {
+      width: 88px;
+      height: 102px;
+      filter: drop-shadow(0 0 24px var(--primary-glow));
+      animation: logoEnter 0.9s var(--ease-out) both;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: var(--text-6xl);
+      font-weight: 800;
+      line-height: var(--leading-tight);
+      letter-spacing: var(--tracking-display);
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--text) 20%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: brandEnter 0.8s var(--ease-out) 0.15s both;
+    }
+
+    .hero-lead {
+      font-size: var(--text-lg);
+      color: var(--text-secondary);
+      max-width: 36ch;
+      animation: brandEnter 0.8s var(--ease-out) 0.28s both;
+    }
+
+    .hero-meta {
+      font-family: var(--font-display);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      animation: brandEnter 0.8s var(--ease-out) 0.4s both;
+    }
+
+    @keyframes heroReveal {
+      from { opacity: 0; clip-path: polygon(0 0, 100% 0, 100% 0, 100% 0, 0 0, 0 0); }
+      to { opacity: 1; clip-path: var(--clip-hero); }
+    }
+    @keyframes logoEnter {
+      from { opacity: 0; transform: translateY(20px) scale(0.9) rotate(-6deg); }
+      to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    }
+    @keyframes brandEnter {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       Sections
+       ========================================================= */
+    .section {
+      padding: 0 var(--space-6);
+      margin-bottom: var(--space-8);
+      scroll-margin-top: var(--space-5);
+    }
+
+    .section-head {
+      margin-bottom: var(--space-5);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .section-head::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 72px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), transparent);
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: var(--space-2);
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      font-weight: 700;
+      letter-spacing: var(--tracking-display);
+      text-transform: uppercase;
+      line-height: var(--leading-snug);
+    }
+
+    .section-desc {
+      margin-top: var(--space-2);
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+      max-width: 56ch;
+    }
+
+    /* Angled panel — clipped fill + SVG stroke outline */
+    .panel {
+      --cut-stroke: #ff2d87;
+      --cut-fill: var(--surface);
+      --cut-stroke-w: 1.25px;
+      --clip-shape: var(--clip-panel);
+      --cut-shape: panel;
+      background: transparent;
+      padding: var(--space-5);
+      border: none;
+      position: relative;
+    }
+
+    .panel-card {
+      --cut-stroke: #ff2d87;
+      --cut-fill: var(--surface-2);
+      --cut-stroke-w: 1.25px;
+      --clip-shape: var(--clip-card);
+      --cut-shape: card;
+      background: transparent;
+      padding: var(--space-4);
+      border: none;
+      position: relative;
+    }
+
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+      margin-bottom: var(--space-4);
+    }
+    .demo-row:last-child { margin-bottom: 0; }
+
+    .demo-label {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      width: 100%;
+      margin-bottom: var(--space-2);
+    }
+
+    .stack { display: flex; flex-direction: column; gap: var(--space-4); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-4);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-3);
+    }
+
+    /* =========================================================
+       Typography samples
+       ========================================================= */
+    .type-sample h1, .type-sample h2, .type-sample h3,
+    .type-sample h4, .type-sample h5, .type-sample h6 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: var(--tracking-display);
+      text-transform: uppercase;
+      line-height: var(--leading-tight);
+      margin-bottom: var(--space-3);
+    }
+    .type-sample h1 { font-size: var(--text-5xl); font-weight: 800; }
+    .type-sample h2 { font-size: var(--text-4xl); }
+    .type-sample h3 { font-size: var(--text-3xl); }
+    .type-sample h4 { font-size: var(--text-2xl); }
+    .type-sample h5 { font-size: var(--text-xl); }
+    .type-sample h6 { font-size: var(--text-lg); color: var(--text-secondary); }
+
+    .type-sample p {
+      font-size: var(--text-base);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-3);
+      max-width: 60ch;
+    }
+    .type-sample .caption {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .type-meta {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      color: var(--accent-cyan);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-1);
+    }
+
+    /* =========================================================
+       Color swatches
+       ========================================================= */
+    .swatch {
+      --cut-stroke: #ff2d87;
+      --cut-fill: var(--surface-2);
+      --cut-stroke-w: 1.25px;
+      --clip-shape: var(--clip-card);
+      --cut-shape: card;
+      position: relative;
+      overflow: hidden;
+      background: transparent;
+      /* Clip chip/info to the card polygon (overflow:hidden alone is rectangular) */
+      clip-path: var(--clip-card);
+    }
+    .swatch-chip {
+      height: 72px;
+      position: relative;
+    }
+    .swatch-chip::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 60%, rgba(0,0,0,0.25));
+    }
+    .swatch-info {
+      padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+    }
+    .swatch-name {
+      font-family: var(--font-display);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .swatch-token {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      margin-top: 2px;
+    }
+    .swatch-hex {
+      font-size: var(--text-xs);
+      color: var(--text-secondary);
+      margin-top: var(--space-1);
+    }
+
+    /* =========================================================
+       Buttons
+       ========================================================= */
+    .btn {
+      --btn-bg: var(--primary);
+      --btn-fg: var(--text-inverse);
+      --btn-border: transparent;
+      --btn-glow: var(--primary-glow);
+
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      padding: 0.7rem 1.4rem;
+      font-family: var(--font-display);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--btn-fg);
+      background: var(--btn-bg);
+      border: none;
+      clip-path: var(--clip-btn);
+      cursor: pointer;
+      transition:
+        transform var(--dur) var(--ease-shear),
+        background var(--dur-fast),
+        color var(--dur-fast),
+        filter var(--dur-fast),
+        box-shadow var(--dur);
+      isolation: isolate;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.22) 50%, transparent 70%);
+      transform: translateX(-120%) skewX(-12deg);
+      transition: transform 0.45s var(--ease-out);
+      z-index: -1;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: skewX(-3deg) translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 0 24px var(--btn-glow);
+    }
+    .btn:hover:not(:disabled)::before {
+      transform: translateX(120%) skewX(-12deg);
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 3px;
+    }
+    .btn:active:not(:disabled) {
+      transform: skewX(-1deg) translateY(0);
+      filter: brightness(0.95);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .btn--primary {
+      --btn-bg: var(--primary);
+      --btn-fg: var(--text-inverse);
+      --btn-glow: var(--primary-glow);
+    }
+    .btn--primary:hover:not(:disabled) {
+      --btn-bg: var(--primary-hover);
+    }
+
+    .btn--secondary {
+      --btn-bg: transparent;
+      --btn-fg: var(--text);
+      --btn-glow: rgba(0, 232, 255, 0.25);
+      --cut-fill: var(--bg);
+      --cut-stroke: var(--accent-cyan);
+      --cut-stroke-w: 1.25px;
+      --clip-shape: var(--clip-btn);
+      --cut-shape: btn;
+      background: transparent;
+      clip-path: none; /* SVG stroke must not be half-clipped */
+      isolation: auto;
+    }
+    .btn--secondary::before {
+      content: "";
+      inset: 0;
+      background: var(--cut-fill, var(--bg));
+      clip-path: var(--clip-btn);
+      transform: none;
+      z-index: 0;
+      transition: background var(--dur-fast);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      --btn-fg: var(--accent-cyan);
+      --cut-fill: rgba(0, 232, 255, 0.12);
+      box-shadow: none;
+      filter:
+        drop-shadow(0 0 10px rgba(0, 232, 255, 0.65))
+        drop-shadow(0 0 2px rgba(0, 232, 255, 0.9));
+    }
+    .btn--secondary:hover:not(:disabled)::before {
+      background: var(--cut-fill);
+      transform: none;
+    }
+    .btn--secondary .btn-label {
+      position: relative;
+      z-index: 1;
+    }
+    .btn--secondary.is-loading::after {
+      z-index: 4;
+    }
+
+    .btn--ghost {
+      --btn-bg: transparent;
+      --btn-fg: var(--primary);
+      --btn-glow: var(--primary-glow);
+    }
+    .btn--ghost:hover:not(:disabled) {
+      --btn-bg: var(--primary-muted);
+    }
+
+    .btn--danger {
+      --btn-bg: var(--danger);
+      --btn-fg: var(--text);
+      --btn-glow: rgba(255, 59, 92, 0.4);
+    }
+    .btn--danger:hover:not(:disabled) {
+      --btn-bg: var(--danger-hover);
+    }
+
+    .btn--sm {
+      min-height: 34px;
+      padding: 0.4rem 0.9rem;
+      font-size: var(--text-xs);
+    }
+    .btn--lg {
+      min-height: 52px;
+      padding: 0.9rem 1.8rem;
+      font-size: var(--text-base);
+    }
+
+    .btn.is-loading {
+      color: transparent !important;
+      pointer-events: none;
+    }
+    .btn.is-loading::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      margin: -9px 0 0 -9px;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    .btn--ghost.is-loading::after {
+      border-top-color: var(--primary);
+    }
+    .btn--secondary.is-loading::after {
+      border-top-color: var(--accent-cyan);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* =========================================================
+       Forms
+       ========================================================= */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+    .field label {
+      font-family: var(--font-display);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .field-hint {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    /* Shell wraps <input>/<select> — clipped fill + SVG stroke */
+    .cut-field {
+      --cut-stroke: #ff2d87;
+      --cut-fill: var(--bg-elevated);
+      --cut-stroke-w: 1.25px;
+      --clip-shape: var(--clip-btn);
+      --cut-shape: btn;
+      position: relative;
+      display: block;
+      background: transparent;
+      transition: filter var(--dur-fast);
+    }
+    .cut-field:hover {
+      --cut-stroke: var(--primary);
+    }
+    .cut-field:focus-within {
+      --cut-stroke: var(--primary);
+      --cut-fill: var(--surface);
+      box-shadow: none;
+      filter:
+        drop-shadow(0 0 8px var(--primary-glow))
+        drop-shadow(0 0 1.5px var(--primary));
+    }
+    .cut-field:focus-within::before {
+      background: var(--cut-fill);
+    }
+    .cut-field.is-error {
+      --cut-stroke: var(--danger);
+      box-shadow: none;
+      filter:
+        drop-shadow(0 0 8px rgba(255, 59, 92, 0.45))
+        drop-shadow(0 0 1.5px var(--danger));
+    }
+    .cut-field.is-disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .input,
+    .select {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 44px;
+      padding: 0.65rem 1rem 0.65rem 1.45rem;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      outline: none;
+    }
+    .input::placeholder { color: var(--text-muted); }
+
+    .select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23ff2d87' stroke-width='1.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-color: transparent;
+      padding-right: 2.5rem;
+      cursor: pointer;
+    }
+
+    /* Checkbox */
+    .check {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .check-box {
+      --cut-stroke: #ff4da0;
+      --cut-fill: #3a2448;
+      --cut-stroke-w: 1.25px;
+      --clip-shape: var(--clip-check);
+      --cut-shape: btn;
+      --cut-btn: var(--cut-check);
+      position: relative;
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      background: transparent;
+      border: none;
+      display: grid;
+      place-items: center;
+      transition: background var(--dur-fast);
+    }
+    .check-box svg {
+      position: relative;
+      z-index: 4;
+      width: 12px;
+      height: 12px;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity var(--dur-fast), transform var(--dur) var(--ease-shear);
+    }
+    .check input:checked + .check-box {
+      --cut-stroke: rgba(255, 255, 255, 0.45);
+      --cut-fill: var(--primary);
+    }
+    .check input:checked + .check-box::before {
+      background: var(--cut-fill);
+    }
+    .check input:checked + .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .check input:focus-visible + .check-box {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+    .check-label {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+
+    /* Toggle */
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-track {
+      --cut-stroke: #ff2d87;
+      --cut-fill: var(--surface-2);
+      --cut-stroke-w: 1.25px;
+      --clip-shape: var(--clip-toggle);
+      --cut-shape: btn;
+      --cut-btn: var(--cut-toggle);
+      width: 44px;
+      height: 24px;
+      background: transparent;
+      border: none;
+      position: relative;
+      transition: background var(--dur);
+    }
+    /* Same shear as track: cut/height = 12/24 = 0.5 → thumb cut = 0.5 × 14 = 7 */
+    .toggle-thumb {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      z-index: 4;
+      width: 14px;
+      height: 14px;
+      background: var(--text-secondary);
+      clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+      transition: transform var(--dur) var(--ease-shear), background var(--dur), filter var(--dur);
+    }
+    .toggle input:checked + .toggle-track {
+      --cut-stroke: var(--primary);
+      --cut-fill: var(--primary-muted);
+    }
+    .toggle input:checked + .toggle-track::before {
+      background: var(--cut-fill);
+    }
+    .toggle input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(20px);
+      background: var(--primary);
+      box-shadow: none;
+      filter: drop-shadow(0 0 6px var(--primary-glow));
+    }
+    .toggle input:focus-visible + .toggle-track {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================
+       Badges
+       ========================================================= */
+    .badge {
+      --cut-stroke: var(--primary);
+      --cut-fill: var(--primary-muted);
+      --cut-stroke-w: 1px;
+      --clip-shape: var(--clip-badge);
+      --cut-shape: btn;
+      --cut-btn: var(--cut-badge);
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.28rem 0.65rem;
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--primary);
+    }
+    .badge::before {
+      content: "";
+      position: relative;
+      z-index: 1;
+      width: 6px;
+      height: 6px;
+      flex-shrink: 0;
+      background: currentColor;
+      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    }
+    .badge-label {
+      position: relative;
+      z-index: 1;
+    }
+    .badge--cyan { --cut-stroke: var(--accent-cyan); --cut-fill: rgba(0,232,255,0.15); color: var(--accent-cyan); }
+    .badge--violet { --cut-stroke: var(--accent-violet); --cut-fill: rgba(155,77,255,0.18); color: var(--accent-violet); }
+    .badge--success { --cut-stroke: var(--success); --cut-fill: var(--success-muted); color: var(--success); }
+    .badge--warning { --cut-stroke: var(--warning); --cut-fill: var(--warning-muted); color: var(--warning); }
+    .badge--danger { --cut-stroke: var(--danger); --cut-fill: var(--danger-muted); color: var(--danger); }
+    .badge--solid {
+      --cut-stroke: #ff9ec8;
+      --cut-fill: var(--primary);
+      --cut-shape: btn;
+      --cut-btn: var(--cut-badge);
+      --clip-shape: var(--clip-badge);
+      background: var(--primary);
+      color: #fff;
+      clip-path: var(--clip-badge);
+    }
+    .badge--solid::before {
+      background: #fff;
+    }
+
+    /* =========================================================
+       Tabs
+       ========================================================= */
+    .tabs {
+      display: flex;
+      gap: 2px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: var(--space-4);
+      overflow-x: auto;
+    }
+    .tab {
+      position: relative;
+      font-family: var(--font-display);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      padding: var(--space-3) var(--space-4);
+      clip-path: var(--clip-tab);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--dur-fast), background var(--dur-fast);
+    }
+    .tab:hover {
+      color: var(--text);
+      background: var(--primary-muted);
+    }
+    .tab:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: -2px;
+    }
+    .tab[aria-selected="true"] {
+      color: var(--primary);
+    }
+    .tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: 0;
+      height: 2px;
+      background: var(--primary);
+      box-shadow: 0 0 12px var(--primary-glow);
+      transform-origin: left center;
+      animation: tabUnderline var(--dur) var(--ease-out) both;
+    }
+    @keyframes tabUnderline {
+      from { transform: scaleX(0); opacity: 0; }
+      to { transform: scaleX(1); opacity: 1; }
+    }
+    .tab-panel {
+      display: none;
+      animation: panelClipReveal var(--dur) var(--ease-out) both;
+    }
+    .tab-panel.is-active { display: block; }
+    @keyframes panelClipReveal {
+      from {
+        opacity: 0;
+        clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+      }
+      to {
+        opacity: 1;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      }
+    }
+
+    /* =========================================================
+       Tables
+       ========================================================= */
+    .table-wrap {
+      --cut-stroke: #ff2d87;
+      --cut-fill: var(--surface);
+      --cut-stroke-w: 1.25px;
+      --clip-shape: var(--clip-panel);
+      --cut-shape: panel;
+      position: relative;
+      overflow-x: auto;
+      background: transparent;
+      /* Clip header/rows to panel polygon so TR/BL chamfers stay clean */
+      clip-path: var(--clip-panel);
+    }
+    .table {
+      min-width: 520px;
+    }
+    .table th,
+    .table td {
+      text-align: left;
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .table th {
+      font-family: var(--font-display);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--surface-2);
+    }
+    .table td {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+    .table tbody tr {
+      transition: background var(--dur-fast);
+    }
+    .table tbody tr:hover {
+      background: var(--primary-muted);
+    }
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* =========================================================
+       Alerts
+       ========================================================= */
+    .alert {
+      --cut-stroke: var(--primary);
+      --cut-fill: var(--surface-2);
+      --cut-stroke-w: 1.25px;
+      --clip-shape: var(--clip-alert);
+      --cut-shape: alert;
+      position: relative;
+      display: flex;
+      gap: var(--space-3);
+      align-items: flex-start;
+      padding: var(--space-4);
+      background: transparent;
+      border: none;
+      margin-bottom: var(--space-3);
+    }
+    .alert-icon {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: var(--text-sm);
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .alert-body strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .alert-body p {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+    .alert--info { --cut-stroke: var(--accent-cyan); }
+    .alert--info .alert-icon { color: var(--accent-cyan); }
+    .alert--success { --cut-stroke: var(--success); --cut-fill: var(--success-muted); }
+    .alert--success .alert-icon { color: var(--success); }
+    .alert--warning { --cut-stroke: var(--warning); --cut-fill: var(--warning-muted); }
+    .alert--warning .alert-icon { color: var(--warning); }
+    .alert--danger { --cut-stroke: var(--danger); --cut-fill: var(--danger-muted); }
+    .alert--danger .alert-icon { color: var(--danger); }
+    .alert::before {
+      background: var(--cut-fill);
+    }
+
+    /* =========================================================
+       Spacing / Radius docs
+       ========================================================= */
+    .space-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-3);
+    }
+    .space-bar {
+      height: 16px;
+      background: linear-gradient(90deg, var(--primary), var(--accent-violet));
+      clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+    }
+    .space-meta {
+      font-family: var(--font-display);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      min-width: 140px;
+    }
+
+    .radius-demo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+    .radius-item {
+      text-align: center;
+    }
+    .radius-box {
+      width: 72px;
+      height: 72px;
+      background: var(--primary-muted);
+      border: 1px solid var(--border-strong);
+      margin-bottom: var(--space-2);
+    }
+    .radius-item span {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .clip-demo {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-3);
+    }
+    .clip-demo-item {
+      --cut-stroke: #ff2d87;
+      --cut-stroke-w: 1.25px;
+      --cut-fill: transparent;
+      --clip-shape: var(--clip-panel);
+      --cut-shape: panel;
+      position: relative;
+      height: 80px;
+      background: transparent;
+      border: none;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .clip-demo-item--btn {
+      --clip-shape: var(--clip-btn);
+      --cut-shape: btn;
+    }
+    .clip-demo-item--card {
+      --clip-shape: var(--clip-card);
+      --cut-shape: card;
+    }
+    .clip-demo-item--panel {
+      --clip-shape: var(--clip-panel);
+      --cut-shape: panel;
+    }
+    .clip-demo-item::before {
+      background: linear-gradient(135deg, var(--surface-3), var(--primary-muted));
+      clip-path: var(--clip-shape);
+    }
+    .clip-demo-item .clip-demo-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =========================================================
+       Token list
+       ========================================================= */
+    .token-list {
+      display: grid;
+      gap: var(--space-2);
+    }
+    .token-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      background: var(--bg-elevated);
+      clip-path: var(--clip-badge);
+      font-size: var(--text-xs);
+    }
+    .token-row code {
+      font-family: var(--font-display);
+      color: var(--primary);
+    }
+    .token-row span {
+      color: var(--text-muted);
+      font-family: var(--font-display);
+    }
+
+    /* =========================================================
+       Footer
+       ========================================================= */
+    .footer {
+      margin: var(--space-7) var(--space-6) 0;
+      padding: var(--space-5) 0;
+      border-top: 1px solid var(--border-subtle);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Mobile nav toggle */
+    .nav-toggle {
+      display: none;
+      position: fixed;
+      top: var(--space-3);
+      right: var(--space-3);
+      z-index: 40;
+      min-height: 40px;
+      padding: 0.5rem 0.9rem;
+    }
+
+    /* =========================================================
+       Responsive
+       ========================================================= */
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+      .nav {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 75vw; /* tablet / large phone drawer */
+        transform: translateX(-105%);
+        transition: transform var(--dur) var(--ease-out);
+        border-right: 1px solid var(--border);
+        box-shadow: 12px 0 40px rgba(0,0,0,0.5);
+      }
+      .nav.is-open { transform: translateX(0); }
+      .nav-toggle { display: inline-flex; }
+      .hero { padding: var(--space-7) var(--space-4) var(--space-6); }
+      .section { padding: 0 var(--space-4); }
+      .grid-2, .grid-3, .grid-4, .clip-demo {
+        grid-template-columns: 1fr;
+      }
+      .grid-4.swatches { grid-template-columns: repeat(2, 1fr); }
+      .footer { margin-left: var(--space-4); margin-right: var(--space-4); }
+    }
+
+    @media (max-width: 480px) {
+      .nav { width: 88vw; } /* ~425px phones */
+      .grid-4.swatches { grid-template-columns: 1fr; }
+      .demo-row .btn { width: 100%; }
+    }
+
+    @media (max-width: 360px) {
+      .nav { width: 94vw; } /* ~320px phones — roomy drawer */
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <button class="btn btn--secondary btn--sm nav-toggle" type="button" id="navToggle" aria-label="Open navigation" aria-expanded="false">
+    <span class="btn-label">Menu</span>
+  </button>
+
+  <div class="shell">
+    <aside class="nav" id="sideNav" aria-label="Design system navigation">
+      <div class="nav-brand">
+        <!-- Logo: purple shield + hooded figure -->
+        <svg viewBox="0 0 64 74" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="shieldGrad" x1="8" y1="4" x2="56" y2="70" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#9b4dff"/>
+              <stop offset="0.55" stop-color="#6b2fd6"/>
+              <stop offset="1" stop-color="#3a1578"/>
+            </linearGradient>
+            <linearGradient id="edgeGrad" x1="32" y1="0" x2="32" y2="74" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#ff2d87"/>
+              <stop offset="1" stop-color="#9b4dff"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 2L58 14V38C58 54 46 66 32 72C18 66 6 54 6 38V14L32 2Z" fill="url(#shieldGrad)" stroke="url(#edgeGrad)" stroke-width="2"/>
+          <path d="M32 10L50 18V36C50 47 42 56 32 61C22 56 14 47 14 36V18L32 10Z" fill="#1a0a28" opacity="0.45"/>
+          <!-- Hood -->
+          <path d="M22 28C22 22 26 17 32 17C38 17 42 22 42 28V34C42 34 38 31 32 31C26 31 22 34 22 34V28Z" fill="#2a1040"/>
+          <path d="M24 29C24 24 27 20 32 20C37 20 40 24 40 29V32H24V29Z" fill="#9b4dff"/>
+          <!-- Face shadow -->
+          <ellipse cx="32" cy="36" rx="7" ry="6" fill="#0c0614"/>
+          <!-- Eyes -->
+          <circle cx="29" cy="35.5" r="1.4" fill="#ff2d87"/>
+          <circle cx="35" cy="35.5" r="1.4" fill="#ff2d87"/>
+          <!-- Cloak body -->
+          <path d="M20 40C22 36 26 34 32 34C38 34 42 36 44 40L46 56C42 52 37 50 32 50C27 50 22 52 18 56L20 40Z" fill="#4a2080"/>
+          <path d="M24 42C26 39 29 38 32 38C35 38 38 39 40 42L41 52C38 49 35 48 32 48C29 48 26 49 23 52L24 42Z" fill="#6b2fd6" opacity="0.7"/>
+        </svg>
+        <div class="nav-brand-text">
+          MTG Exiles
+          <span>Design System</span>
+        </div>
+      </div>
+
+      <div class="nav-label">Foundation</div>
+      <a href="#brand" class="active">Brand</a>
+      <a href="#typography">Typography</a>
+      <a href="#colors">Colors</a>
+      <a href="#spacing">Spacing &amp; Radius</a>
+
+      <div class="nav-label">Components</div>
+      <a href="#buttons">Buttons</a>
+      <a href="#inputs">Inputs</a>
+      <a href="#badges">Badges</a>
+      <a href="#tabs">Tabs</a>
+      <a href="#tables">Tables</a>
+      <a href="#alerts">Alerts</a>
+    </aside>
+
+    <main class="main">
+      <!-- HERO / BRAND -->
+      <header class="hero" id="brand">
+        <div class="hero-inner">
+          <svg class="logo-mark" viewBox="0 0 64 74" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MTG Exiles logo">
+            <defs>
+              <linearGradient id="shieldGrad2" x1="8" y1="4" x2="56" y2="70" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#9b4dff"/>
+                <stop offset="0.55" stop-color="#6b2fd6"/>
+                <stop offset="1" stop-color="#3a1578"/>
+              </linearGradient>
+              <linearGradient id="edgeGrad2" x1="32" y1="0" x2="32" y2="74" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ff2d87"/>
+                <stop offset="1" stop-color="#9b4dff"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 2L58 14V38C58 54 46 66 32 72C18 66 6 54 6 38V14L32 2Z" fill="url(#shieldGrad2)" stroke="url(#edgeGrad2)" stroke-width="2"/>
+            <path d="M32 10L50 18V36C50 47 42 56 32 61C22 56 14 47 14 36V18L32 10Z" fill="#1a0a28" opacity="0.45"/>
+            <path d="M22 28C22 22 26 17 32 17C38 17 42 22 42 28V34C42 34 38 31 32 31C26 31 22 34 22 34V28Z" fill="#2a1040"/>
+            <path d="M24 29C24 24 27 20 32 20C37 20 40 24 40 29V32H24V29Z" fill="#9b4dff"/>
+            <ellipse cx="32" cy="36" rx="7" ry="6" fill="#0c0614"/>
+            <circle cx="29" cy="35.5" r="1.4" fill="#ff2d87"/>
+            <circle cx="35" cy="35.5" r="1.4" fill="#ff2d87"/>
+            <path d="M20 40C22 36 26 34 32 34C38 34 42 36 44 40L46 56C42 52 37 50 32 50C27 50 22 52 18 56L20 40Z" fill="#4a2080"/>
+            <path d="M24 42C26 39 29 38 32 38C35 38 38 39 40 42L41 52C38 49 35 48 32 48C29 48 26 49 23 52L24 42Z" fill="#6b2fd6" opacity="0.7"/>
+          </svg>
+          <p class="hero-meta">Design System Catalog · v1.0</p>
+          <h1>MTG Exiles</h1>
+          <p class="hero-lead">Casual-friendly. Gamer energy. Epic esports presentation — neon pink on void black, cut geometry, no soft rectangles.</p>
+        </div>
+      </header>
+
+      <!-- TYPOGRAPHY -->
+      <section class="section" id="typography">
+        <div class="section-head">
+          <p class="section-eyebrow">Foundation</p>
+          <h2>Typography</h2>
+          <p class="section-desc">Display face <strong style="color:var(--text)">Oxanium</strong> for epic esports headlines. Body face <strong style="color:var(--text)">Sora</strong> for readable UI copy. Loaded via Google Fonts.</p>
+        </div>
+
+        <div class="panel tex type-sample">
+          <p class="type-meta">H1 · Oxanium 800 · text-5xl</p>
+          <h1>Exile the meta</h1>
+          <p class="type-meta">H2 · Oxanium 700 · text-4xl</p>
+          <h2>Ranked nights</h2>
+          <p class="type-meta">H3 · Oxanium 700 · text-3xl</p>
+          <h3>Draft lobby</h3>
+          <p class="type-meta">H4 · Oxanium 700 · text-2xl</p>
+          <h4>Match history</h4>
+          <p class="type-meta">H5 · Oxanium 700 · text-xl</p>
+          <h5>Deck tech notes</h5>
+          <p class="type-meta">H6 · Oxanium 700 · text-lg</p>
+          <h6>Sideboard tips</h6>
+          <p class="type-meta">Body · Sora 400 · text-base</p>
+          <p>MTG Exiles is built for casual players who still want that stadium drop — bold type, clipped panels, and neon feedback that feels like a highlight reel, not a spreadsheet.</p>
+          <p class="type-meta">Caption · Sora · text-xs</p>
+          <p class="caption">Last synced · Americas · Patch 1.4.2 · Competitive ladder open</p>
+        </div>
+      </section>
+
+      <!-- COLORS -->
+      <section class="section" id="colors">
+        <div class="section-head">
+          <p class="section-eyebrow">Foundation</p>
+          <h2>Color Tokens</h2>
+          <p class="section-desc">Dark theme anchored on neon pink. Cyan and violet accents for esports contrast. Semantic greens/ambers/reds for status.</p>
+        </div>
+
+        <div class="grid-4 swatches" style="margin-bottom: var(--space-5);">
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#07040c"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Void</div>
+              <div class="swatch-token">--bg-void</div>
+              <div class="swatch-hex">#07040c</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#0c0614"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Background</div>
+              <div class="swatch-token">--bg</div>
+              <div class="swatch-hex">#0c0614</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#1a0e24"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Surface</div>
+              <div class="swatch-token">--surface</div>
+              <div class="swatch-hex">#1a0e24</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#241430"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Surface 2</div>
+              <div class="swatch-token">--surface-2</div>
+              <div class="swatch-hex">#241430</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4 swatches" style="margin-bottom: var(--space-5);">
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#ff2d87; box-shadow: inset 0 0 40px rgba(255,255,255,0.15)"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Neon Pink</div>
+              <div class="swatch-token">--primary</div>
+              <div class="swatch-hex">#ff2d87</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#00e8ff"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Cyan</div>
+              <div class="swatch-token">--accent-cyan</div>
+              <div class="swatch-hex">#00e8ff</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#9b4dff"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Violet</div>
+              <div class="swatch-token">--accent-violet</div>
+              <div class="swatch-hex">#9b4dff</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#ff00c8"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Magenta</div>
+              <div class="swatch-token">--accent-magenta</div>
+              <div class="swatch-hex">#ff00c8</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4 swatches" style="margin-bottom: var(--space-5);">
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#f7eef8"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Text</div>
+              <div class="swatch-token">--text</div>
+              <div class="swatch-hex">#f7eef8</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#00e68a"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Success</div>
+              <div class="swatch-token">--success</div>
+              <div class="swatch-hex">#00e68a</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#ffb020"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Warning</div>
+              <div class="swatch-token">--warning</div>
+              <div class="swatch-hex">#ffb020</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#ff3b5c"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Danger</div>
+              <div class="swatch-token">--danger</div>
+              <div class="swatch-hex">#ff3b5c</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <p class="demo-label">CSS custom properties</p>
+          <div class="token-list">
+            <div class="token-row"><code>--primary: #ff2d87</code><span>Brand CTA</span></div>
+            <div class="token-row"><code>--primary-muted: rgba(255,45,135,.18)</code><span>Hover fills</span></div>
+            <div class="token-row"><code>--border: rgba(255,45,135,.22)</code><span>Panel edges</span></div>
+            <div class="token-row"><code>--text-muted: #8f7398</code><span>Captions / hints</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPACING -->
+      <section class="section" id="spacing">
+        <div class="section-head">
+          <p class="section-eyebrow">Foundation</p>
+          <h2>Spacing &amp; Radius</h2>
+          <p class="section-desc">4px base scale. Radius stays tight — angled clip-paths carry the geometry, not soft rounded cards.</p>
+        </div>
+
+        <div class="panel" style="margin-bottom: var(--space-4);">
+          <p class="demo-label">Spacing scale</p>
+          <div class="space-row"><span class="space-meta">--space-1 · 4px</span><div class="space-bar" style="width:4px"></div></div>
+          <div class="space-row"><span class="space-meta">--space-2 · 8px</span><div class="space-bar" style="width:8px"></div></div>
+          <div class="space-row"><span class="space-meta">--space-3 · 12px</span><div class="space-bar" style="width:12px"></div></div>
+          <div class="space-row"><span class="space-meta">--space-4 · 16px</span><div class="space-bar" style="width:16px"></div></div>
+          <div class="space-row"><span class="space-meta">--space-5 · 24px</span><div class="space-bar" style="width:24px"></div></div>
+          <div class="space-row"><span class="space-meta">--space-6 · 32px</span><div class="space-bar" style="width:32px"></div></div>
+          <div class="space-row"><span class="space-meta">--space-7 · 48px</span><div class="space-bar" style="width:48px"></div></div>
+          <div class="space-row"><span class="space-meta">--space-8 · 64px</span><div class="space-bar" style="width:64px"></div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <p class="demo-label">Radius tokens</p>
+            <div class="radius-demo">
+              <div class="radius-item">
+                <div class="radius-box" style="border-radius: var(--radius-none)"></div>
+                <span>none · 0</span>
+              </div>
+              <div class="radius-item">
+                <div class="radius-box" style="border-radius: var(--radius-sm)"></div>
+                <span>sm · 2px</span>
+              </div>
+              <div class="radius-item">
+                <div class="radius-box" style="border-radius: var(--radius-md)"></div>
+                <span>md · 4px</span>
+              </div>
+              <div class="radius-item">
+                <div class="radius-box" style="border-radius: var(--radius-lg)"></div>
+                <span>lg · 6px</span>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <p class="demo-label">Clip geometry (preferred)</p>
+            <div class="clip-demo">
+              <div class="clip-demo-item clip-demo-item--btn"><span class="clip-demo-label">Button</span></div>
+              <div class="clip-demo-item clip-demo-item--card"><span class="clip-demo-label">Card</span></div>
+              <div class="clip-demo-item clip-demo-item--panel"><span class="clip-demo-label">Panel</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUTTONS -->
+      <section class="section" id="buttons">
+        <div class="section-head">
+          <p class="section-eyebrow">Components</p>
+          <h2>Buttons</h2>
+          <p class="section-desc">Skewed clip, shear on hover, sweep highlight. Primary / secondary / ghost / danger with focus, disabled, and loading.</p>
+        </div>
+
+        <div class="panel stack">
+          <div>
+            <p class="demo-label">Variants</p>
+            <div class="demo-row">
+              <button class="btn btn--primary" type="button">Queue up</button>
+              <button class="btn btn--secondary" type="button"><span class="btn-label">Spectate</span></button>
+              <button class="btn btn--ghost" type="button">Skip</button>
+              <button class="btn btn--danger" type="button">Forfeit</button>
+            </div>
+          </div>
+          <div>
+            <p class="demo-label">Sizes</p>
+            <div class="demo-row">
+              <button class="btn btn--primary btn--sm" type="button">Small</button>
+              <button class="btn btn--primary" type="button">Default</button>
+              <button class="btn btn--primary btn--lg" type="button">Large</button>
+            </div>
+          </div>
+          <div>
+            <p class="demo-label">States</p>
+            <div class="demo-row">
+              <button class="btn btn--primary" type="button">Hover me</button>
+              <button class="btn btn--primary" type="button" disabled>Disabled</button>
+              <button class="btn btn--primary is-loading" type="button" aria-busy="true">Loading</button>
+              <button class="btn btn--secondary is-loading" type="button" aria-busy="true"><span class="btn-label">Loading</span></button>
+              <button class="btn btn--ghost" type="button" disabled>Ghost off</button>
+              <button class="btn btn--danger" type="button" disabled>Danger off</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INPUTS -->
+      <section class="section" id="inputs">
+        <div class="section-head">
+          <p class="section-eyebrow">Components</p>
+          <h2>Inputs</h2>
+          <p class="section-desc">Angled fields with neon focus rings. Checkbox, toggle, select, and text with error state.</p>
+        </div>
+
+        <div class="panel">
+          <div class="grid-2">
+            <div>
+              <div class="field">
+                <label for="playerName">Player name</label>
+                <span class="cut-field">
+                  <input class="input" id="playerName" type="text" placeholder="Enter summoner tag" />
+                </span>
+                <span class="field-hint">Shown on the lobby banner</span>
+              </div>
+              <div class="field">
+                <label for="deckUrl">Deck URL (error)</label>
+                <span class="cut-field is-error">
+                  <input class="input" id="deckUrl" type="text" value="not-a-url" aria-invalid="true" />
+                </span>
+                <span class="field-hint" style="color:var(--danger)">Must be a valid https link</span>
+              </div>
+              <div class="field">
+                <label for="region">Region</label>
+                <span class="cut-field">
+                  <select class="select" id="region">
+                    <option>Americas</option>
+                    <option>Europe</option>
+                    <option>Asia-Pacific</option>
+                  </select>
+                </span>
+              </div>
+              <div class="field">
+                <label for="disabledField">Locked field</label>
+                <span class="cut-field is-disabled">
+                  <input class="input" id="disabledField" type="text" value="Season closed" disabled />
+                </span>
+              </div>
+            </div>
+            <div class="stack" style="justify-content:center">
+              <label class="check">
+                <input type="checkbox" checked />
+                <span class="check-box" aria-hidden="true">
+                  <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#0c0614" stroke-width="2"/></svg>
+                </span>
+                <span class="check-label">Notify me when ranked opens</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" />
+                <span class="check-box" aria-hidden="true">
+                  <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#0c0614" stroke-width="2"/></svg>
+                </span>
+                <span class="check-label">Hide casual queues</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" checked />
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span class="check-label">Cross-play enabled</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" />
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span class="check-label">Streamer mode</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BADGES -->
+      <section class="section" id="badges">
+        <div class="section-head">
+          <p class="section-eyebrow">Components</p>
+          <h2>Badges</h2>
+          <p class="section-desc">Rhomboid markers with diamond bullets for ranks, statuses, and live tags.</p>
+        </div>
+        <div class="panel">
+          <div class="demo-row">
+            <span class="badge"><span class="badge-label">Live</span></span>
+            <span class="badge badge--cyan"><span class="badge-label">Queued</span></span>
+            <span class="badge badge--violet"><span class="badge-label">Mythic</span></span>
+            <span class="badge badge--success"><span class="badge-label">Win</span></span>
+            <span class="badge badge--warning"><span class="badge-label">Delay</span></span>
+            <span class="badge badge--danger"><span class="badge-label">Banned</span></span>
+            <span class="badge badge--solid"><span class="badge-label">New</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TABS -->
+      <section class="section" id="tabs">
+        <div class="section-head">
+          <p class="section-eyebrow">Components</p>
+          <h2>Tabs</h2>
+          <p class="section-desc">Underline shear reveal on selection; panel content clips in from the left.</p>
+        </div>
+        <div class="panel">
+          <div class="tabs" role="tablist" aria-label="Lobby views">
+            <button class="tab" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview">Overview</button>
+            <button class="tab" role="tab" id="tab-roster" aria-selected="false" aria-controls="panel-roster">Roster</button>
+            <button class="tab" role="tab" id="tab-replays" aria-selected="false" aria-controls="panel-replays">Replays</button>
+          </div>
+          <div class="tab-panel is-active" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+            <p style="color:var(--text-secondary); font-size:var(--text-sm)">Tonight’s lobby is open. Three queues live — Standard, Historic Brawl, and Exile Draft. Peak hours hit in ~40 minutes.</p>
+          </div>
+          <div class="tab-panel" role="tabpanel" id="panel-roster" aria-labelledby="tab-roster" hidden>
+            <p style="color:var(--text-secondary); font-size:var(--text-sm)">8 players ready · 2 spectating · Captain: NeonWarden. Swap seats before the ready check locks.</p>
+          </div>
+          <div class="tab-panel" role="tabpanel" id="panel-replays" aria-labelledby="tab-replays" hidden>
+            <p style="color:var(--text-secondary); font-size:var(--text-sm)">Last 5 matches cached. Highlight reel from Americas finals auto-loads when you open the theater panel.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TABLES -->
+      <section class="section" id="tables">
+        <div class="section-head">
+          <p class="section-eyebrow">Components</p>
+          <h2>Tables</h2>
+          <p class="section-desc">Clipped container, neon header labels, row hover wash.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Role</th>
+                <th>W / L</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>NeonWarden</td>
+                <td>Captain</td>
+                <td>12 / 3</td>
+                <td><span class="badge badge--success"><span class="badge-label">Online</span></span></td>
+              </tr>
+              <tr>
+                <td>VoidSpark</td>
+                <td>Flex</td>
+                <td>9 / 5</td>
+                <td><span class="badge badge--cyan"><span class="badge-label">Queued</span></span></td>
+              </tr>
+              <tr>
+                <td>PinkExile</td>
+                <td>Support</td>
+                <td>14 / 2</td>
+                <td><span class="badge badge--violet"><span class="badge-label">Mythic</span></span></td>
+              </tr>
+              <tr>
+                <td>ClipLord</td>
+                <td>Aggro</td>
+                <td>7 / 7</td>
+                <td><span class="badge badge--warning"><span class="badge-label">Away</span></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ALERTS -->
+      <section class="section" id="alerts">
+        <div class="section-head">
+          <p class="section-eyebrow">Components</p>
+          <h2>Alerts</h2>
+          <p class="section-desc">Cut-corner banners with semantic left rails.</p>
+        </div>
+        <div class="alert alert--info">
+          <span class="alert-icon">◈</span>
+          <div class="alert-body">
+            <strong>Lobby sync</strong>
+            <p>Patch notes are live. Restart the client before your next ranked game.</p>
+          </div>
+        </div>
+        <div class="alert alert--success">
+          <span class="alert-icon">◆</span>
+          <div class="alert-body">
+            <strong>Match found</strong>
+            <p>Accept within 15 seconds or you’ll be returned to the queue.</p>
+          </div>
+        </div>
+        <div class="alert alert--warning">
+          <span class="alert-icon">◇</span>
+          <div class="alert-body">
+            <strong>High latency</strong>
+            <p>Americas East is degraded. Consider switching regions.</p>
+          </div>
+        </div>
+        <div class="alert alert--danger">
+          <span class="alert-icon">✕</span>
+          <div class="alert-body">
+            <strong>Connection lost</strong>
+            <p>Couldn’t reach the match server. Check your network and retry.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        MTG Exiles Design System · Dark neon-pink esports · Single-file catalog for Vercel
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // Mobile nav
+      var toggle = document.getElementById("navToggle");
+      var nav = document.getElementById("sideNav");
+      if (toggle && nav) {
+        toggle.addEventListener("click", function () {
+          var open = nav.classList.toggle("is-open");
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+          var label = toggle.querySelector(".btn-label");
+          if (label) label.textContent = open ? "Close" : "Menu";
+        });
+        nav.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            if (window.matchMedia("(max-width: 900px)").matches) {
+              nav.classList.remove("is-open");
+              toggle.setAttribute("aria-expanded", "false");
+              var label = toggle.querySelector(".btn-label");
+              if (label) label.textContent = "Menu";
+            }
+          });
+        });
+      }
+
+      // Active nav on scroll
+      var sections = Array.prototype.slice.call(document.querySelectorAll(".section, .hero"));
+      var links = Array.prototype.slice.call(document.querySelectorAll(".nav a"));
+      function setActive() {
+        var y = window.scrollY + 120;
+        var current = sections[0];
+        sections.forEach(function (s) {
+          if (s.offsetTop <= y) current = s;
+        });
+        if (!current) return;
+        links.forEach(function (a) {
+          a.classList.toggle("active", a.getAttribute("href") === "#" + current.id);
+        });
+      }
+      window.addEventListener("scroll", setActive, { passive: true });
+      setActive();
+
+      // Tabs
+      var tablist = document.querySelector('[role="tablist"]');
+      if (tablist) {
+        var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+        tabs.forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            tabs.forEach(function (t) {
+              var selected = t === tab;
+              t.setAttribute("aria-selected", selected ? "true" : "false");
+              var panel = document.getElementById(t.getAttribute("aria-controls"));
+              if (!panel) return;
+              if (selected) {
+                panel.hidden = false;
+                panel.classList.add("is-active");
+                // retrigger clip animation
+                panel.style.animation = "none";
+                void panel.offsetWidth;
+                panel.style.animation = "";
+              } else {
+                panel.hidden = true;
+                panel.classList.remove("is-active");
+              }
+            });
+          });
+        });
+      }
+
+      // SVG cut-corner strokes (full perimeter including diagonals)
+      function pxVar(el, name, fallback) {
+        var raw = getComputedStyle(el).getPropertyValue(name).trim();
+        var n = parseFloat(raw);
+        return isNaN(n) ? fallback : n;
+      }
+      // √2 − 1 — used when insetting 45° chamfers in the same coordinate space
+      var CHAMFER_K = Math.SQRT2 - 1;
+      function shapePoints(shape, w, h, el, inset) {
+        var d = inset || 0;
+        if (shape === "card") {
+          var a = pxVar(el, "--cut-card-a", 16);
+          var b = pxVar(el, "--cut-card-b", 22);
+          if (!d) {
+            return [
+              [0, a], [a, 0], [w - b, 0], [w, b],
+              [w, h - a], [w - a, h], [b, h], [0, h - b]
+            ];
+          }
+          return [
+            [d, a + d * CHAMFER_K],
+            [a + d * CHAMFER_K, d],
+            [w - b - d * CHAMFER_K, d],
+            [w - d, b + d * CHAMFER_K],
+            [w - d, h - a - d * CHAMFER_K],
+            [w - a - d * CHAMFER_K, h - d],
+            [b + d * CHAMFER_K, h - d],
+            [d, h - b - d * CHAMFER_K]
+          ];
+        }
+        if (shape === "btn") {
+          var c = pxVar(el, "--cut-btn", 16);
+          if (!d) return [[c, 0], [w, 0], [w - c, h], [0, h]];
+          // Parallel inset of the parallelogram
+          var t = d / Math.sin(Math.atan2(h, c));
+          return [
+            [c + t - d * (c / h), d],
+            [w - d, d],
+            [w - c - t + d * (c / h), h - d],
+            [d, h - d]
+          ];
+        }
+        if (shape === "alert") {
+          var k = pxVar(el, "--cut-alert", 20);
+          if (!d) {
+            return [
+              [0, 0], [w - k, 0], [w, k], [w, h], [k, h], [0, h - k]
+            ];
+          }
+          return [
+            [d, d],
+            [w - k - d * CHAMFER_K, d],
+            [w - d, k + d * CHAMFER_K],
+            [w - d, h - d],
+            [k + d * CHAMFER_K, h - d],
+            [d, h - k - d * CHAMFER_K]
+          ];
+        }
+        // panel (default)
+        var p = pxVar(el, "--cut-panel", 26);
+        if (!d) {
+          return [
+            [0, 0], [w - p, 0], [w, p], [w, h], [p, h], [0, h - p]
+          ];
+        }
+        return [
+          [d, d],
+          [w - p - d * CHAMFER_K, d],
+          [w - d, p + d * CHAMFER_K],
+          [w - d, h - d],
+          [p + d * CHAMFER_K, h - d],
+          [d, h - p - d * CHAMFER_K]
+        ];
+      }
+      function ensureCutOutline(el) {
+        var shape = getComputedStyle(el).getPropertyValue("--cut-shape").trim() || "panel";
+        if (!shape) return;
+        var svg = el.querySelector(":scope > svg.cut-outline");
+        var poly;
+        if (!svg) {
+          svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("class", "cut-outline");
+          svg.setAttribute("aria-hidden", "true");
+          poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          svg.appendChild(poly);
+          el.insertBefore(svg, el.firstChild);
+        } else {
+          poly = svg.querySelector("polygon");
+        }
+        var w = el.clientWidth;
+        var h = el.clientHeight;
+        if (w < 2 || h < 2) return;
+        svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+        // Hosts with clip-path (swatch/table) need an inset stroke so it isn’t half-clipped
+        var cs = getComputedStyle(el);
+        var clipped = cs.clipPath && cs.clipPath !== "none";
+        var inset = clipped ? Math.max(pxVar(el, "--cut-stroke-w", 1.25) * 0.5 + 0.35, 0.9) : 0;
+        var pts = shapePoints(shape, w, h, el, inset)
+          .map(function (pt) { return pt[0] + "," + pt[1]; })
+          .join(" ");
+        poly.setAttribute("points", pts);
+      }
+      var cutSelector = [
+        ".panel",
+        ".panel-card",
+        ".table-wrap",
+        ".alert",
+        ".swatch",
+        ".cut-field",
+        ".clip-demo-item",
+        ".btn--secondary",
+        ".check-box",
+        ".toggle-track",
+        ".badge"
+      ].join(",");
+      function syncAllCutOutlines() {
+        document.querySelectorAll(cutSelector).forEach(ensureCutOutline);
+      }
+      syncAllCutOutlines();
+      window.addEventListener("resize", syncAllCutOutlines);
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(function (entries) {
+          entries.forEach(function (entry) { ensureCutOutline(entry.target); });
+        });
+        document.querySelectorAll(cutSelector).forEach(function (el) { ro.observe(el); });
+      }
+    })();
+  </script>
+</body>
+</html>
